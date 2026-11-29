@@ -1038,7 +1038,7 @@ if(!Number.isFinite(depthIntensityValue))depthIntensityValue=1;
 depthIntensityValue=depthClamp(depthIntensityValue,.4,1.6);
 const depthHint=$('depthReset'),depthSlider=$('depthAmount'),depthToggle=$('depthToggle'),depthIntensityInput=$('depthIntensity');
 function depthAvailable(){return depthEnabled&&entered&&$('gate').hidden&&effects&&!reduced&&!immersed&&!signatureActive&&!switching&&!body.classList.contains('replay')&&!document.querySelector('dialog[open]')}
-function setDepthTarget(v){depthTarget=depthClamp(Number.isFinite(v)?v:0);depthSlider.value=String(Math.round(depthTarget*100));}
+function setDepthTarget(v){depthTarget=depthClamp(Number.isFinite(v)?v:0);if(depthTarget>.99999)depthTarget=1;else if(depthTarget<.00001)depthTarget=0;depthSlider.value=String(Math.round(depthTarget*100));}
 function resetDepth(){setDepthTarget(0)}
 function setDepthEnabled(v,save=true){depthEnabled=!!v;depthToggle.checked=depthEnabled;depthIntensityInput.disabled=depthSlider.disabled=!depthEnabled||reduced;depthToggle.disabled=reduced;depthHint.hidden=!depthEnabled||reduced;if(!depthEnabled)resetDepth();if(save)store('depth-shift',depthEnabled?'1':'0')}
 function setDepthIntensity(v,save=true){const n=Number(v);depthIntensityValue=depthClamp(Number.isFinite(n)?n:1,.4,1.6);depthIntensityInput.value=String(depthIntensityValue);if(save)store('depth-intensity',String(depthIntensityValue))}
@@ -1051,7 +1051,7 @@ function depthWheel(e){
  if(pageCanScroll())return;
  const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
  const next=depthClamp(depthTarget+depthClamp(pixels,-240,240)/720);
- if(next===depthTarget)return;
+ if(Math.abs(next-depthTarget)<.000001)return;
  e.preventDefault();setDepthTarget(next);
 }
 addEventListener('wheel',depthWheel,{passive:false});
